@@ -1,0 +1,51 @@
+{
+  "best_model": "GradientBoosting",
+  "results": {
+    "LinearRegression": {
+      "MAE": 58.114,
+      "RMSE": 89.367,
+      "R2": 0.7052,
+      "MAPE_%": 196.46,
+      "train_time_sec": 0.05
+    },
+    "Ridge": {
+      "MAE": 58.092,
+      "RMSE": 89.355,
+      "R2": 0.7053,
+      "MAPE_%": 196.29,
+      "train_time_sec": 0.02
+    },
+    "RandomForest": {
+      "MAE": 52.422,
+      "RMSE": 89.436,
+      "R2": 0.7047,
+      "MAPE_%": 170.53,
+      "train_time_sec": 10.41
+    },
+    "GradientBoosting": {
+      "MAE": 51.373,
+      "RMSE": 86.112,
+      "R2": 0.7263,
+      "MAPE_%": 170.59,
+      "train_time_sec": 2.88
+    }
+  },
+  "numeric_features": [
+    "rating",
+    "num_reviews",
+    "weight_kg",
+    "warranty_months",
+    "discount_pct",
+    "is_bestseller",
+    "days_since_launch",
+    "free_shipping"
+  ],
+  "categorical_features": [
+    "category",
+    "brand",
+    "material"
+  ],
+  "target": "price",
+  "n_train": 6400,
+  "n_test": 1600
+}

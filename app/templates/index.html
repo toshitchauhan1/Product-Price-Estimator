@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Product Price Estimator</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --card: #171a21;
+    --accent: #6ee7b7;
+    --accent2: #60a5fa;
+    --text: #e5e7eb;
+    --muted: #9ca3af;
+    --border: #2a2e37;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top left, #1b1f2a, var(--bg));
+    color: var(--text);
+    min-height: 100vh;
+    padding: 40px 16px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  h1 {
+    font-size: 1.8rem;
+    margin-bottom: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  p.subtitle { color: var(--muted); margin-top: 0; margin-bottom: 28px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+  }
+  form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field.full { grid-column: 1 / -1; }
+  label { font-size: 0.82rem; color: var(--muted); }
+  input, select {
+    background: #10131a;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-size: 0.95rem;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--accent2); }
+  button {
+    grid-column: 1 / -1;
+    margin-top: 8px;
+    padding: 13px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    color: #08110c;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  button:hover { filter: brightness(1.07); }
+  #result {
+    margin-top: 22px;
+    padding: 18px;
+    border-radius: 10px;
+    background: #0d1f18;
+    border: 1px solid #1f4536;
+    display: none;
+  }
+  #result.error { background: #2a1414; border-color: #5b2020; }
+  #result .amount { font-size: 2rem; font-weight: 800; color: var(--accent); }
+  #result .amount.err { color: #fca5a5; font-size: 1rem; }
+  footer { text-align: center; color: var(--muted); font-size: 0.78rem; margin-top: 24px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Product Price Estimator</h1>
+  <p class="subtitle">ML-powered price prediction from product attributes</p>
+
+  <div class="card">
+    <form id="predict-form">
+      <div class="field">
+        <label>Category</label>
+        <select name="category">
+          {% for c in categories %}<option value="{{c}}">{{c}}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>Brand</label>
+        <select name="brand">
+          {% for b in brands %}<option value="{{b}}">{{b}}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>Material</label>
+        <select name="material">
+          {% for m in materials %}<option value="{{m}}">{{m}}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>Rating (1-5)</label>
+        <input type="number" step="0.1" min="1" max="5" name="rating" value="4.2" required>
+      </div>
+      <div class="field">
+        <label>Number of Reviews</label>
+        <input type="number" name="num_reviews" value="150" required>
+      </div>
+      <div class="field">
+        <label>Weight (kg)</label>
+        <input type="number" step="0.01" name="weight_kg" value="1.5" required>
+      </div>
+      <div class="field">
+        <label>Warranty (months)</label>
+        <input type="number" name="warranty_months" value="12" required>
+      </div>
+      <div class="field">
+        <label>Discount (%)</label>
+        <input type="number" step="0.1" name="discount_pct" value="10" required>
+      </div>
+      <div class="field">
+        <label>Days Since Launch</label>
+        <input type="number" name="days_since_launch" value="200" required>
+      </div>
+      <div class="field">
+        <label>Bestseller?</label>
+        <select name="is_bestseller">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Free Shipping?</label>
+        <select name="free_shipping">
+          <option value="1">Yes</option>
+          <option value="0">No</option>
+        </select>
+      </div>
+      <button type="submit">Estimate Price</button>
+    </form>
+
+    <div id="result"></div>
+  </div>
+  <footer>Built with scikit-learn + Flask — see README.md for the full pipeline</footer>
+</div>
+
+<script>
+const form = document.getElementById('predict-form');
+const result = document.getElementById('result');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  result.style.display = 'block';
+  result.className = '';
+  result.innerHTML = 'Estimating...';
+
+  const data = Object.fromEntries(new FormData(form).entries());
+  try {
+    const res = await fetch('/predict', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    const json = await res.json();
+    if (json.success) {
+      result.className = '';
+      result.innerHTML = `Estimated Price<br><span class="amount">$${json.estimated_price}</span>`;
+    } else {
+      result.className = 'error';
+      result.innerHTML = `<span class="amount err">Error: ${json.error}</span>`;
+    }
+  } catch (err) {
+    result.className = 'error';
+    result.innerHTML = `<span class="amount err">Request failed: ${err}</span>`;
+  }
+});
+</script>
+</body>
+</html>

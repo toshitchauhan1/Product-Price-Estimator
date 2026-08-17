@@ -1,0 +1,37 @@
+Shape: (8000, 12)
+
+Missing values:
+category             0
+brand                0
+material             0
+rating               0
+num_reviews          0
+weight_kg            0
+warranty_months      0
+discount_pct         0
+is_bestseller        0
+days_since_launch    0
+free_shipping        0
+price                0
+
+Describe:
+            rating  num_reviews    weight_kg  warranty_months  discount_pct  is_bestseller  days_since_launch  free_shipping        price
+count  8000.000000  8000.000000  8000.000000      8000.000000   8000.000000    8000.000000        8000.000000    8000.000000  8000.000000
+mean      4.001225   120.764250     1.488270        14.134500      7.912663       0.147750         984.131125       0.600625   148.240976
+std       0.576691    10.820169     1.471149        10.376819      7.804580       0.354874         577.262168       0.489801   167.952444
+min       1.700000    83.000000     0.050000         0.000000      0.000000       0.000000           1.000000       0.000000     3.000000
+25%       3.600000   113.000000     0.420000         6.000000      2.300000       0.000000         484.000000       0.000000    44.927500
+50%       4.000000   121.000000     1.040000        12.000000      5.500000       0.000000         981.500000       1.000000    76.055000
+75%       4.400000   128.000000     2.080000        24.000000     11.100000       0.000000        1488.250000       1.000000   200.560000
+max       5.000000   161.000000    15.080000        36.000000     64.600000       1.000000        1999.000000       1.000000  1401.780000
+
+Correlation with price (numeric features):
+price                1.000000
+rating               0.061576
+warranty_months      0.055406
+is_bestseller        0.049773
+weight_kg            0.036117
+free_shipping        0.011913
+num_reviews          0.011127
+days_since_launch   -0.038896
+discount_pct        -0.045214
